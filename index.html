@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phiếu học tập: Sinh vật Việt Nam</title>
+    <style>
+        :root {
+            --yellow-main: #FFD700;
+            --yellow-light: #FFF9C4;
+            --dark-blue: #003366;
+            --dark-pink: #C71585;
+            --correct-green: #2ecc71;
+            --error-red: #e74c3c;
+            --white: #ffffff;
+            --shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--yellow-light);
+            margin: 0;
+            padding: 20px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--yellow-main);
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            border: 4px solid var(--dark-blue);
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+        header h1 {
+            color: var(--dark-blue);
+            margin: 0;
+            font-size: 1.5rem;
+            text-transform: uppercase;
+        }
+
+        header h2 {
+            color: var(--dark-pink);
+            margin: 5px 0 0;
+            font-size: 1.2rem;
+        }
+
+        /* Student Info Box */
+        .info-box {
+            background: var(--white);
+            padding: 15px;
+            border-radius: 15px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            border-left: 10px solid var(--dark-pink);
+            box-shadow: var(--shadow);
+        }
+
+        .info-box input {
+            padding: 8px 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            flex-grow: 1;
+            outline: none;
+        }
+
+        .info-box input:focus {
+            border-color: var(--dark-pink);
+        }
+
+        /* Card Style */
+        .card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .section-title {
+            color: var(--dark-blue);
+            border-bottom: 2px dashed var(--yellow-main);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        .section-title span {
+            background: var(--dark-pink);
+            color: white;
+            padding: 2px 10px;
+            border-radius: 20px;
+            margin-right: 10px;
+            font-size: 0.9rem;
+        }
+
+        /* Question Styles */
+        .question-item {
+            margin-bottom: 20px;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .options-list li {
+            margin-bottom: 8px;
+            padding: 8px 12px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid #eee;
+        }
+
+        .options-list li:hover {
+            background: var(--yellow-light);
+        }
+
+        label {
+            cursor: pointer;
+            display: block;
+            width: 100%;
+        }
+
+        /* Matching Section */
+        .matching-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .matching-item {
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 8px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+
+        .matching-select {
+            padding: 8px;
+            border-radius: 8px;
+            border: 2px solid var(--yellow-main);
+            width: 100%;
+        }
+
+        /* Drag & Drop Section */
+        .drag-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .drag-box {
+            flex: 1;
+            min-width: 250px;
+            min-height: 120px;
+            background: #fafafa;
+            border: 2px dashed #ccc;
+            border-radius: 15px;
+            padding: 10px;
+        }
+
+        .drag-box h4 {
+            text-align: center;
+            margin-top: 0;
+            color: var(--dark-blue);
+        }
+
+        .drag-item {
+            background: var(--yellow-main);
+            padding: 8px 15px;
+            margin: 5px;
+            border-radius: 8px;
+            cursor: grab;
+            display: inline-block;
+            font-size: 0.9rem;
+            user-select: none;
+        }
+
+        .items-pool {
+            background: #fff;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            min-height: 60px;
+        }
+
+        /* Feedback Styles */
+        .correct-ans {
+            color: var(--correct-green);
+            font-weight: bold;
+            display: none;
+            margin-top: 5px;
+            font-size: 0.9rem;
+        }
+
+        .is-correct { border: 2px solid var(--correct-green) !important; background-color: #e8f8f0 !important; }
+        .is-incorrect { border: 2px solid var(--error-red) !important; background-color: #fdeaea !important; }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 30px;
+            margin-bottom: 50px;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            border-radius: 30px;
+            border: none;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .btn-submit {
+            background-color: var(--dark-pink);
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background-color: #a0116b;
+            transform: scale(1.05);
+        }
+
+        .btn-reset {
+            background-color: var(--dark-blue);
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background-color: #002244;
+        }
+
+        /* Result Popup */
+        #result-modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            z-index: 1000;
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            border: 5px solid var(--yellow-main);
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 999;
+        }
+
+        #result-score {
+            font-size: 3rem;
+            color: var(--dark-pink);
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        #result-comment {
+            font-size: 1.5rem;
+            color: var(--dark-blue);
+            margin-bottom: 20px;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 600px) {
+            .matching-grid { grid-template-columns: 1fr; }
+            .info-box { flex-direction: column; }
+            .btn { width: 100%; padding: 12px; }
+            .btn-group { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Phiếu Học Tập Tương Tác - Luyện Tập</h1>
+        <h2>Bài 10: SINH VẬT VIỆT NAM</h2>
+        <p>Môn: Địa lí 8</p>
+    </header>
+
+    <div class="info-box">
+        <input type="text" id="student-name" placeholder="Tên học sinh / Nhóm...">
+        <input type="text" id="student-class" placeholder="Lớp...">
+    </div>
+
+    <!-- PHẦN 1: TRẮC NGHIỆM -->
+    <div class="card" id="part1">
+        <div class="section-title"><span>1</span>🎯 PHẦN 1: TRẮC NGHIỆM (10 điểm)</div>
+        
+        <div class="question-item" data-answer="C">
+            <p><strong>Câu 1.</strong> Việt Nam có tính đa dạng sinh học cao vì:</p>
+            <ul class="options-list">
+                <li><label><input type="radio" name="q1" value="A"> A. Diện tích lớn</label></li>
+                <li><label><input type="radio" name="q1" value="B"> B. Khí hậu ôn đới</label></li>
+                <li><label><input type="radio" name="q1" value="C"> C. Nhiều loài sinh vật và hệ sinh thái</label></li>
+                <li><label><input type="radio" name="q1" value="D"> D. Ít thiên tai</label></li>
+            </ul>
+            <div class="correct-ans">Đáp án đúng: C</div>
+        </div>
+
+        <div class="question-item" data-answer="B">
+            <p><strong>Câu 2.</strong> Sự đa dạng sinh vật thể hiện ở:</p>
+            <ul class="options-list">
+                <li><label><input type="radio" name="q2" value="A"> A. Số lượng dân cư</label></li>
+                <li><label><input type="radio" name="q2" value="B"> B. Thành phần loài, gen và hệ sinh thái</label></li>
+                <li><label><input type="radio" name="q2" value="C"> C. Diện tích rừng</label></li>
+                <li><label><input type="radio" name="q2" value="D"> D. Khí hậu</label></li>
+            </ul>
+            <div class="correct-ans">Đáp án đúng: B</div>
+        </div>
+
+        <div class="question-item" data-answer="A">
+            <p><strong>Câu 3.</strong> Hệ sinh thái nào phổ biến nhất ở Việt Nam?</p>
+            <ul class="options-list">
+                <li><label><input type="radio" name="q3" value="A"> A. Rừng nhiệt đới</label></li>
+                <li><label><input type="radio" name="q3" value="B"> B. Hoang mạc</label></li>
+                <li><label><input type="radio" name="q3" value="C"> C. Thảo nguyên</label></li>
+                <li><label><input type="radio" name="q3" value="D"> D. Đài nguyên</label></li>
+            </ul>
+            <div class="correct-ans">Đáp án đúng: A</div>
+        </div>
+
+        <div class="question-item" data-answer="B">
+            <p><strong>Câu 4.</strong> Hệ sinh thái biển bao gồm:</p>
+            <ul class="options-list">
+                <li><label><input type="radio" name="q4" value="A"> A. Rừng</label></li>
+                <li><label><input type="radio" name="q4" value="B"> B. Rạn san hô</label></li>
+                <li><label><input type="radio" name="q4" value="C"> C. Đồng ruộng</label></li>
+                <li><label><input type="radio" name="q4" value="D"> D. Hồ nước</label></li>
+            </ul>
+            <div class="correct-ans">Đáp án đúng: B</div>
+        </div>
+
+        <div class="question-item" data-answer="B">
+            <p><strong>Câu 5.</strong> Nguyên nhân chính làm suy giảm đa dạng sinh học là:</p>
+            <ul class="options-list">
+                <li><label><input type="radio" name="q5" value="A"> A. Mưa nhiều</label></li>
+                <li><label><input type="radio" name="q5" value="B"> B. Con người khai thác quá mức</label></li>
+                <li><label><input type="radio" name="q5" value="C"> C. Đất màu mỡ</label></li>
+                <li><label><input type="radio" name="q5" value="D"> D. Khí hậu ổn định</label></li>
+            </ul>
+            <div class="correct-ans">Đáp án đúng: B</div>
+        </div>
+    </div>
+
+    <!-- PHẦN 2: NỐI THÔNG TIN -->
+    <div class="card" id="part2">
+        <div class="section-title"><span>2</span>🎯 PHẦN 2: NỐI THÔNG TIN (10 điểm)</div>
+        <p>Chọn đặc điểm tương ứng với từng hệ sinh thái:</p>
+        <div class="matching-grid">
+            <div class="matching-item">Rừng nhiệt đới</div>
+            <select class="matching-select" data-ans="B">
+                <option value="">-- Chọn đặc điểm --</option>
+                <option value="A">A. Nhiều loài cá, san hô</option>
+                <option value="B">B. Cây cối rậm rạp</option>
+                <option value="C">C. Sông, hồ</option>
+                <option value="D">D. Do con người tạo ra</option>
+                <option value="E">E. Ven biển, nước lợ</option>
+            </select>
+
+            <div class="matching-item">Biển</div>
+            <select class="matching-select" data-ans="A">
+                <option value="">-- Chọn đặc điểm --</option>
+                <option value="A">A. Nhiều loài cá, san hô</option>
+                <option value="B">B. Cây cối rậm rạp</option>
+                <option value="C">C. Sông, hồ</option>
+                <option value="D">D. Do con người tạo ra</option>
+                <option value="E">E. Ven biển, nước lợ</option>
+            </select>
+
+            <div class="matching-item">Nước ngọt</div>
+            <select class="matching-select" data-ans="C">
+                <option value="">-- Chọn đặc điểm --</option>
+                <option value="A">A. Nhiều loài cá, san hô</option>
+                <option value="B">B. Cây cối rậm rạp</option>
+                <option value="C">C. Sông, hồ</option>
+                <option value="D">D. Do con người tạo ra</option>
+                <option value="E">E. Ven biển, nước lợ</option>
+            </select>
+
+            <div class="matching-item">Nhân tạo</div>
+            <select class="matching-select" data-ans="D">
+                <option value="">-- Chọn đặc điểm --</option>
+                <option value="A">A. Nhiều loài cá, san hô</option>
+                <option value="B">B. Cây cối rậm rạp</option>
+                <option value="C">C. Sông, hồ</option>
+                <option value="D">D. Do con người tạo ra</option>
+                <option value="E">E. Ven biển, nước lợ</option>
+            </select>
+
+            <div class="matching-item">Rừng ngập mặn</div>
+            <select class="matching-select" data-ans="E">
+                <option value="">-- Chọn đặc điểm --</option>
+                <option value="A">A. Nhiều loài cá, san hô</option>
+                <option value="B">B. Cây cối rậm rạp</option>
+                <option value="C">C. Sông, hồ</option>
+                <option value="D">D. Do con người tạo ra</option>
+                <option value="E">E. Ven biển, nước lợ</option>
+            </select>
+        </div>
+        <div class="correct-ans" id="matching-ans">Đáp án đúng thứ tự: B - A - C - D - E</div>
+    </div>
+
+    <!-- PHẦN 3: KÉO THẢ -->
+    <div class="card" id="part3">
+        <div class="section-title"><span>3</span>🎯 PHẦN 3: KÉO - THẢ PHÂN LOẠI (10 điểm)</div>
+        <p>Kéo các nguyên nhân gây suy giảm đa dạng sinh học vào đúng nhóm:</p>
+        
+        <div class="items-pool" id="pool" ondrop="drop(event)" ondragover="allowDrop(event)">
+            <div class="drag-item" draggable="true" ondragstart="drag(event)" id="item1" data-cat="nature">Biến đổi khí hậu</div>
+            <div class="drag-item" draggable="true" ondragstart="drag(event)" id="item2" data-cat="human">Chặt phá rừng</div>
+            <div class="drag-item" draggable="true" ondragstart="drag(event)" id="item3" data-cat="nature">Lũ lụt</div>
+            <div class="drag-item" draggable="true" ondragstart="drag(event)" id="item4" data-cat="human">Săn bắt động vật</div>
+            <div class="drag-item" draggable="true" ondragstart="drag(event)" id="item5" data-cat="human">Ô nhiễm môi trường</div>
+        </div>
+
+        <div class="drag-container">
+            <div class="drag-box" id="nature" ondrop="drop(event)" ondragover="allowDrop(event)">
+                <h4>🍀 TỰ NHIÊN</h4>
+            </div>
+            <div class="drag-box" id="human" ondrop="drop(event)" ondragover="allowDrop(event)">
+                <h4>👤 CON NGƯỜI</h4>
+            </div>
+        </div>
+        <div class="correct-ans" id="drag-ans">Tự nhiên: Biến đổi khí hậu, Lũ lụt. Con người: Chặt phá rừng, Săn bắt, Ô nhiễm.</div>
+    </div>
+
+    <!-- PHẦN 4: ĐÚNG SAI -->
+    <div class="card" id="part4">
+        <div class="section-title"><span>4</span>🎯 PHẦN 4: ĐÚNG / SAI (10 điểm)</div>
+        <table style="width:100%; border-collapse: collapse;">
+            <thead>
+                <tr style="text-align: left; border-bottom: 2px solid var(--yellow-main);">
+                    <th style="padding: 10px;">Phát biểu</th>
+                    <th style="padding: 10px;">Đúng</th>
+                    <th style="padding: 10px;">Sai</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="tf-question" data-answer="true">
+                    <td style="padding: 10px;">1. Việt Nam có hơn 50.000 loài sinh vật</td>
+                    <td style="text-align: center;"><input type="radio" name="tf1" value="true"></td>
+                    <td style="text-align: center;"><input type="radio" name="tf1" value="false"></td>
+                </tr>
+                <tr class="tf-question" data-answer="false">
+                    <td style="padding: 10px;">2. Hệ sinh thái ở Việt Nam rất đơn điệu</td>
+                    <td style="text-align: center;"><input type="radio" name="tf2" value="true"></td>
+                    <td style="text-align: center;"><input type="radio" name="tf2" value="false"></td>
+                </tr>
+                <tr class="tf-question" data-answer="true">
+                    <td style="padding: 10px;">3. Rừng nguyên sinh đang bị suy giảm</td>
+                    <td style="text-align: center;"><input type="radio" name="tf3" value="true"></td>
+                    <td style="text-align: center;"><input type="radio" name="tf3" value="false"></td>
+                </tr>
+                <tr class="tf-question" data-answer="false">
+                    <td style="padding: 10px;">4. Đa dạng sinh học không cần bảo vệ</td>
+                    <td style="text-align: center;"><input type="radio" name="tf4" value="true"></td>
+                    <td style="text-align: center;"><input type="radio" name="tf4" value="false"></td>
+                </tr>
+                <tr class="tf-question" data-answer="false">
+                    <td style="padding: 10px;">5. Ô nhiễm môi trường không ảnh hưởng sinh vật</td>
+                    <td style="text-align: center;"><input type="radio" name="tf5" value="true"></td>
+                    <td style="text-align: center;"><input type="radio" name="tf5" value="false"></td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="correct-ans" id="tf-ans">Đáp án đúng: 1. Đúng, 2. Sai, 3. Đúng, 4. Sai, 5. Sai.</div>
+    </div>
+
+    <!-- PHẦN 5: TÌNH HUỐNG -->
+    <div class="card" id="part5">
+        <div class="section-title"><span>5</span>🎯 PHẦN 5: TÌNH HUỐNG (10 điểm)</div>
+        
+        <div class="question-item" data-answer="B">
+            <p><strong>Câu 1.</strong> Một khu rừng bị chặt phá để làm nương rẫy. Em chọn giải pháp nào?</p>
+            <ul class="options-list">
+                <li><label><input type="radio" name="s1" value="A"> A. Tiếp tục khai thác</label></li>
+                <li><label><input type="radio" name="s1" value="B"> B. Bảo vệ và trồng lại rừng</label></li>
+                <li><label><input type="radio" name="s1" value="C"> C. Đốt rừng</label></li>
+                <li><label><input type="radio" name="s1" value="D"> D. Không quan tâm</label></li>
+            </ul>
+            <div class="correct-ans">Đáp án đúng: B</div>
+        </div>
+
+        <div class="question-item" data-answer="B">
+            <p><strong>Câu 2.</strong> Ở địa phương có hiện tượng săn bắt động vật hoang dã. Em nên làm gì?</p>
+            <ul class="options-list">
+                <li><label><input type="radio" name="s2" value="A"> A. Tham gia săn bắt</label></li>
+                <li><label><input type="radio" name="s2" value="B"> B. Báo người lớn/cơ quan chức năng</label></li>
+                <li><label><input type="radio" name="s2" value="C"> C. Mua bán động vật</label></li>
+                <li><label><input type="radio" name="s2" value="D"> D. Không quan tâm</label></li>
+            </ul>
+            <div class="correct-ans">Đáp án đúng: B</div>
+        </div>
+    </div>
+
+    <div class="btn-group">
+        <button class="btn btn-submit" onclick="grade()">CHẤM ĐIỂM</button>
+        <button class="btn btn-reset" onclick="resetAll()">LÀM LẠI</button>
+    </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div id="result-modal">
+    <h3>KẾT QUẢ BÀI LÀM</h3>
+    <div id="result-user"></div>
+    <div id="result-score-text">Tổng điểm: <span id="raw-score"></span>/50</div>
+    <div id="result-score">0.0</div>
+    <div id="result-stats"></div>
+    <div id="result-comment">Cố gắng nhé!</div>
+    <button class="btn btn-reset" onclick="closeModal()">ĐÓNG</button>
+</div>
+
+<script>
+    // Drag and Drop Logic
+    function allowDrop(ev) {
+        ev.preventDefault();
+    }
+
+    function drag(ev) {
+        ev.dataTransfer.setData("text", ev.target.id);
+    }
+
+    function drop(ev) {
+        ev.preventDefault();
+        var data = ev.dataTransfer.getData("text");
+        var target = ev.target;
+        
+        // Ensure drop in box or pool
+        if (target.classList.contains('drag-box') || target.id === 'pool') {
+            target.appendChild(document.getElementById(data));
+        } else if (target.parentNode.classList.contains('drag-box') || target.parentNode.id === 'pool') {
+            target.parentNode.appendChild(document.getElementById(data));
+        }
+    }
+
+    function grade() {
+        let totalRaw = 0;
+        let correctCount = 0;
+        const maxRaw = 50;
+
+        // Part 1: Multiple Choice (10 pts, 2 each)
+        document.querySelectorAll('#part1 .question-item').forEach(item => {
+            const selected = item.querySelector('input[type="radio"]:checked');
+            const ans = item.getAttribute('data-answer');
+            if (selected && selected.value === ans) {
+                totalRaw += 2;
+                correctCount++;
+                item.classList.add('is-correct');
+                item.classList.remove('is-incorrect');
+            } else {
+                item.classList.add('is-incorrect');
+                item.classList.remove('is-correct');
+                item.querySelector('.correct-ans').style.display = 'block';
+            }
+        });
+
+        // Part 2: Matching (10 pts, 2 each)
+        let matchingCorrect = true;
+        document.querySelectorAll('.matching-select').forEach(select => {
+            const ans = select.getAttribute('data-ans');
+            if (select.value === ans) {
+                totalRaw += 2;
+                correctCount++;
+                select.classList.add('is-correct');
+                select.classList.remove('is-incorrect');
+            } else {
+                matchingCorrect = false;
+                select.classList.add('is-incorrect');
+                select.classList.remove('is-correct');
+                document.getElementById('matching-ans').style.display = 'block';
+            }
+        });
+
+        // Part 3: Drag & Drop (10 pts, 2 each)
+        document.querySelectorAll('.drag-item').forEach(item => {
+            const parentId = item.parentNode.id;
+            const correctCat = item.getAttribute('data-cat');
+            if (parentId === correctCat) {
+                totalRaw += 2;
+                correctCount++;
+                item.style.backgroundColor = '#2ecc71';
+                item.style.color = 'white';
+            } else {
+                item.style.backgroundColor = '#e74c3c';
+                item.style.color = 'white';
+                document.getElementById('drag-ans').style.display = 'block';
+            }
+        });
+
+        // Part 4: True/False (10 pts, 2 each)
+        document.querySelectorAll('.tf-question').forEach(row => {
+            const selected = row.querySelector('input[type="radio"]:checked');
+            const ans = row.getAttribute('data-answer');
+            if (selected && selected.value === ans) {
+                totalRaw += 2;
+                correctCount++;
+                row.classList.add('is-correct');
+                row.classList.remove('is-incorrect');
+            } else {
+                row.classList.add('is-incorrect');
+                row.classList.remove('is-correct');
+                document.getElementById('tf-ans').style.display = 'block';
+            }
+        });
+
+        // Part 5: Situation (10 pts, 5 each)
+        document.querySelectorAll('#part5 .question-item').forEach(item => {
+            const selected = item.querySelector('input[type="radio"]:checked');
+            const ans = item.getAttribute('data-answer');
+            if (selected && selected.value === ans) {
+                totalRaw += 5;
+                correctCount++;
+                item.classList.add('is-correct');
+                item.classList.remove('is-incorrect');
+            } else {
+                item.classList.add('is-incorrect');
+                item.classList.remove('is-correct');
+                item.querySelector('.correct-ans').style.display = 'block';
+            }
+        });
+
+        // Calculate final grade out of 10
+        const finalGrade = (totalRaw / maxRaw) * 10;
+        
+        // Show result modal
+        document.getElementById('overlay').style.display = 'block';
+        document.getElementById('result-modal').style.display = 'block';
+        
+        const name = document.getElementById('student-name').value || "Học sinh";
+        const className = document.getElementById('student-class').value || "Chưa nhập lớp";
+        document.getElementById('result-user').innerHTML = `<strong>${name}</strong> - Lớp: ${className}`;
+        document.getElementById('raw-score').innerText = totalRaw;
+        document.getElementById('result-score').innerText = finalGrade.toFixed(1);
+        document.getElementById('result-stats').innerText = `Số câu đúng: ${correctCount} / 22 ý`;
+
+        let comment = "";
+        if (finalGrade >= 9) comment = "Xuất sắc! 🌟";
+        else if (finalGrade >= 7) comment = "Tốt! 👍";
+        else if (finalGrade >= 5) comment = "Cần luyện thêm! 💪";
+        else comment = "Xem lại bài nhé! 📚";
+        document.getElementById('result-comment').innerText = comment;
+
+        // Scroll to top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetAll() {
+        if (!confirm("Bạn muốn làm lại toàn bộ bài?")) return;
+        
+        // Reset Inputs
+        document.querySelectorAll('input[type="radio"]').forEach(rb => rb.checked = false);
+        document.querySelectorAll('select').forEach(s => s.selectedIndex = 0);
+        
+        // Reset Styles
+        document.querySelectorAll('.is-correct, .is-incorrect').forEach(el => {
+            el.classList.remove('is-correct', 'is-incorrect');
+        });
+        document.querySelectorAll('.correct-ans').forEach(el => el.style.display = 'none');
+        
+        // Reset Drag & Drop
+        const pool = document.getElementById('pool');
+        document.querySelectorAll('.drag-item').forEach(item => {
+            item.style.backgroundColor = 'var(--yellow-main)';
+            item.style.color = '#333';
+            pool.appendChild(item);
+        });
+
+        // Close modal
+        closeModal();
+    }
+
+    function closeModal() {
+        document.getElementById('overlay').style.display = 'none';
+        document.getElementById('result-modal').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
